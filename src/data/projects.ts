@@ -6,9 +6,23 @@ export type ProjectCategory =
   | 'Business Automation'
   | 'Infrastructure';
 
+export type ProjectLogoKey =
+  | 'trading'
+  | 'jarvis'
+  | 'hr'
+  | 'automation'
+  | 'server'
+  | 'biodata-studio'
+  | 'biodata-collector'
+  | 'team-tracker'
+  | 'sheet-tracker'
+  | 'n8n'
+  | 'local-ai';
+
 export interface ProjectItem {
   slug: string;
   route: string;
+  logo: ProjectLogoKey;
   name: string;
   shortName: string;
   category: ProjectCategory;
@@ -37,6 +51,7 @@ export const PROJECTS: ProjectItem[] = [
   {
     slug: 'ai-trading',
     route: '/projects/ai-trading/',
+    logo: 'trading',
     name: 'AI Trading Platform & NIFTY/BANKNIFTY Research Bot',
     shortName: 'AI Trading Platform',
     category: 'AI & Trading',
@@ -75,6 +90,7 @@ export const PROJECTS: ProjectItem[] = [
   {
     slug: 'jarvis',
     route: '/projects/jarvis/',
+    logo: 'jarvis',
     name: 'JARVIS Personal AI Assistant',
     shortName: 'JARVIS AI Assistant',
     category: 'AI Assistant',
@@ -113,8 +129,9 @@ export const PROJECTS: ProjectItem[] = [
   {
     slug: 'jsm-hr',
     route: '/projects/jsm-hr/',
-    name: 'JSM WhatsApp HR Recruitment Bot',
-    shortName: 'JSM WhatsApp HR Bot',
+    logo: 'hr',
+    name: 'WhatsApp HR Recruitment Bot',
+    shortName: 'WhatsApp HR Bot',
     category: 'Business Automation',
     status: 'Testing',
     statusNote:
@@ -123,7 +140,7 @@ export const PROJECTS: ProjectItem[] = [
       'Automated WhatsApp recruitment assistant for candidate intake, screening, and HR sheet tracking.',
     technologies: ['Node.js', 'JavaScript', 'Google Sheets', 'Google Drive', 'Tailscale'],
     introduction:
-      'The JSM WhatsApp HR Recruitment Bot automates repetitive recruitment communication, candidate detail collection, and structured HR record-keeping.',
+      'The WhatsApp HR Recruitment Bot automates repetitive recruitment communication, candidate detail collection, and structured HR record-keeping.',
     objective:
       'Streamline early-stage candidate screening and centralize applicant records in Google Sheets and Google Drive without manual copy-pasting.',
     features: [
@@ -151,6 +168,7 @@ export const PROJECTS: ProjectItem[] = [
   {
     slug: 'automation',
     route: '/projects/automation/',
+    logo: 'automation',
     name: 'Business Automation Systems',
     shortName: 'Business Automation',
     category: 'Business Automation',
@@ -189,6 +207,7 @@ export const PROJECTS: ProjectItem[] = [
   {
     slug: 'multi-bot',
     route: '/projects/multi-bot/',
+    logo: 'server',
     name: 'Multi-Bot Server Infrastructure',
     shortName: 'Multi-Bot Infrastructure',
     category: 'Infrastructure',
@@ -227,17 +246,18 @@ export const PROJECTS: ProjectItem[] = [
   {
     slug: 'biodata-creation',
     route: '/projects/biodata-creation/',
-    name: 'Biodata Creation System',
-    shortName: 'Biodata Creation',
+    logo: 'biodata-studio',
+    name: 'Smart Biodata Studio',
+    shortName: 'Smart Biodata Studio',
     category: 'Business Automation',
     status: 'Active Development',
     statusNote:
       'Operates via private core server; public portfolio presents the system overview and architecture without exposing internal generator endpoints.',
     shortDescription:
-      'Automated biodata generation and formatting workflow integrated with core server and cloud compute.',
+      'Automated biodata generation, image enhancement, and template formatting studio powered by FastAPI and Python.',
     technologies: ['Python', 'Node.js', 'Google Drive', 'Google Sheets', 'Colab'],
     introduction:
-      'The Biodata Creation System automates generating clean, structured biodata documents from standardized inputs, reducing manual formatting time.',
+      'Smart Biodata Studio automates generating clean, structured biodata documents from standardized inputs, reducing manual formatting time.',
     objective:
       'Produce consistent, ready-to-share biodata documents automatically from collected records while keeping personal data strictly private.',
     features: [
@@ -265,17 +285,18 @@ export const PROJECTS: ProjectItem[] = [
   {
     slug: 'biodata-collector',
     route: '/projects/biodata-collector/',
-    name: 'Biodata Collector System',
-    shortName: 'Biodata Collector',
+    logo: 'biodata-collector',
+    name: 'Smart Biodata Collector',
+    shortName: 'Smart Biodata Collector',
     category: 'Business Automation',
     status: 'Active Development',
     statusNote:
       'Operates via private core server; private collector links and candidate submissions are strictly excluded from public pages.',
     shortDescription:
-      'Automated intake and organization pipeline for collecting biodata records into structured sheets and folders.',
+      'Automated intake, validation, and organization pipeline collecting biodata records into Google Sheets and Drive.',
     technologies: ['Node.js', 'Python', 'Google Sheets', 'Google Drive', 'Tailscale'],
     introduction:
-      'The Biodata Collector System centralizes incoming biodata submissions, validates required fields, and organizes records and attachments into structured storage.',
+      'Smart Biodata Collector centralizes incoming biodata submissions, validates required fields, and organizes records and attachments into structured storage.',
     objective:
       'Replace manual message/file sorting with an automated, structured intake pipeline connected to Google Sheets and Google Drive.',
     features: [
@@ -299,6 +320,162 @@ export const PROJECTS: ProjectItem[] = [
     ],
     placeholdersNote:
       'Private collector links, user submissions, and core server hostnames are intentionally omitted for privacy and security.',
+  },
+  {
+    slug: 'matrimonial-team-tracker',
+    route: '/projects/matrimonial-team-tracker/',
+    logo: 'team-tracker',
+    name: 'Matrimonial Service Team Tracker',
+    shortName: 'Matrimonial Team Tracker',
+    category: 'Business Automation',
+    status: 'Operational',
+    statusNote:
+      'Operates on private internal workflow infrastructure; team member records and client details remain strictly confidential.',
+    shortDescription:
+      'Internal team coordination, task assignment, and follow-up tracking system for matrimonial service operations.',
+    technologies: ['Google Sheets', 'Node.js', 'Python', 'Tailscale'],
+    introduction:
+      'The Matrimonial Service Team Tracker streamlines daily team coordination, client follow-ups, and service status tracking across matrimonial operations.',
+    objective:
+      'Give operations teams clear visibility into assigned tasks, follow-up timelines, and daily service progress without manual status chasing.',
+    features: [
+      'Structured task assignment and daily team status tracking',
+      'Automated follow-up reminders and stage updates',
+      'Real-time synchronization with Google Sheets',
+      'Private access controls protecting client and team records',
+    ],
+    architectureOverview:
+      'Runs within the private automation environment and syncs structured operational updates to internal Google Sheets without exposing team dashboards to the public web.',
+    architectureFlow: [
+      'Team Activity & Updates',
+      'Tracker Automation Engine',
+      'Status Validation & Assignment',
+      'Google Sheets Operational Log',
+    ],
+    futurePlans: [
+      'Add automated daily summary digests for team leads',
+      'Integrate seamless status handoffs with JSM Biodata Collector',
+      '[Placeholder: Add anonymized workflow screenshots when ready]',
+    ],
+    placeholdersNote:
+      'Internal team member names, client lists, and sheet URLs are never exposed publicly.',
+  },
+  {
+    slug: 'auto-sheet-tracker',
+    route: '/projects/auto-sheet-tracker/',
+    logo: 'sheet-tracker',
+    name: 'Auto Google Sheet Tracker Bot',
+    shortName: 'Auto Sheet Tracker Bot',
+    category: 'Business Automation',
+    status: 'Operational',
+    statusNote:
+      'Runs as an automated private background bot; target spreadsheet IDs and sync logs are kept private.',
+    shortDescription:
+      'Automated bot that monitors, formats, deduplicates, and updates Google Sheets records in real time.',
+    technologies: ['Python', 'Node.js', 'Google Sheets API', 'Google Drive'],
+    introduction:
+      'The Auto Google Sheet Tracker Bot eliminates manual spreadsheet maintenance by automatically syncing, validating, and updating Google Sheets across workflows.',
+    objective:
+      'Ensure Google Sheets remain clean, structured, and up-to-date automatically whenever new records arrive from bots or team trackers.',
+    features: [
+      'Automated row insertion, status updates, and timestamping',
+      'Duplicate detection and structured field formatting',
+      'Cross-sheet synchronization for multi-bot pipelines',
+      'Zero recurring SaaS cost using Google Sheets API',
+    ],
+    architectureOverview:
+      'Operates as a scheduled and event-driven background service on the private server, authenticating via environment-managed Google service credentials.',
+    architectureFlow: [
+      'Incoming Bot / Form Event',
+      'Auto Sheet Tracker Bot',
+      'Validation & Deduplication',
+      'Google Sheets Live Update',
+    ],
+    futurePlans: [
+      'Add configurable rule templates for new tracker sheets',
+      'Implement automated error alerts over private channels',
+      '[Placeholder: Add non-sensitive sync architecture diagram]',
+    ],
+    placeholdersNote:
+      'Google service account keys, spreadsheet IDs, and operational data are strictly excluded from public files.',
+  },
+  {
+    slug: 'n8n-local',
+    route: '/projects/n8n-local/',
+    logo: 'n8n',
+    name: 'n8n Local Workflow Automation',
+    shortName: 'n8n Local Workflows',
+    category: 'Business Automation',
+    status: 'Operational',
+    statusNote:
+      'Runs locally on private infrastructure; internal webhook URLs and workflow credentials are kept strictly private.',
+    shortDescription:
+      'Self-hosted n8n workflow automation engine running locally for zero-cost API orchestration and triggers.',
+    technologies: ['n8n', 'Node.js', 'Webhooks', 'Google Sheets', 'Tailscale'],
+    introduction:
+      'Self-hosted n8n workflow automation running locally to connect APIs, webhooks, Google Sheets, and AI bots without paying for cloud automation subscriptions.',
+    objective:
+      'Automate multi-step triggers, webhook routing, and scheduled data pipelines locally at ₹0 SaaS cost.',
+    features: [
+      'Self-hosted visual workflow orchestration with zero per-task cloud fees',
+      'Local webhook triggers and scheduled cron automations',
+      'Direct integration with Google Workspace, Python scripts, and AI endpoints',
+      'Private-only admin UI protected behind local network / Tailscale',
+    ],
+    architectureOverview:
+      'n8n runs locally on private hardware, orchestrating internal workflows and syncing outputs to Google Sheets or local bots without exposing the n8n editor publicly.',
+    architectureFlow: [
+      'Schedule / Internal Webhook',
+      'Local n8n Workflow Engine',
+      'API & Script Nodes',
+      'Google Sheets / Bot Output',
+    ],
+    futurePlans: [
+      'Add sanitized workflow architecture diagrams for key automations',
+      'Document backup & export patterns for local n8n JSON workflows',
+      '[Placeholder: Add non-sensitive workflow screenshots when ready]',
+    ],
+    placeholdersNote:
+      'n8n webhook URLs, API credentials, and private workflow JSONs are omitted for security.',
+  },
+  {
+    slug: 'local-ai-pc',
+    route: '/projects/local-ai-pc/',
+    logo: 'local-ai',
+    name: 'Local AI Models on Low-End PC',
+    shortName: 'Local AI (Low-End PC)',
+    category: 'AI Assistant',
+    status: 'Testing',
+    statusNote:
+      'Tested on low-resource consumer hardware; exact benchmark numbers are omitted until standardized.',
+    shortDescription:
+      'Running quantized local LLMs and offline AI inference efficiently on low-end PCs without expensive GPUs.',
+    technologies: ['Quantized LLMs', 'GGUF / Ollama', 'Python', 'ONNX', 'CPU Inference'],
+    introduction:
+      'An engineering initiative focused on running lightweight, quantized local AI models smoothly on standard low-end PCs with limited RAM and no dedicated high-end GPU.',
+    objective:
+      'Enable private, offline AI experimentation and local assistant tasks without cloud API bills or expensive GPU hardware.',
+    features: [
+      'Quantized GGUF / ONNX model execution tuned for CPU and low-RAM systems',
+      'Local API endpoint compatibility for private Python and Node.js tools',
+      'Zero external data leakage — prompts stay 100% offline on local hardware',
+      'Fallback hybrid routing with Groq API when cloud speed is needed',
+    ],
+    architectureOverview:
+      'Lightweight quantized models run locally on the PC with memory-mapped weights and tuned thread counts, serving private local scripts over localhost.',
+    architectureFlow: [
+      'Local Prompt / Script Request',
+      'Quantized Model Runtime (CPU / Low-RAM)',
+      'Local Inference Engine',
+      'Offline Response Output',
+    ],
+    futurePlans: [
+      'Publish verified memory usage & token-speed notes once benchmarked',
+      'Integrate optional local fallback for JARVIS offline mode',
+      '[Placeholder: Add tested model compatibility table]',
+    ],
+    placeholdersNote:
+      'Specific hardware benchmarks and token-per-second figures are left as placeholders until formally measured.',
   },
 ];
 

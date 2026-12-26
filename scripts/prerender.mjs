@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SITE_URL = (process.env.VITE_SITE_URL || 'https://kunal-projects-hub.pages.dev').replace(/\/+$/, '');
+const SITE_URL = (process.env.VITE_SITE_URL || 'https://kunal-projects-hub.kunalaxisdirect.workers.dev').replace(/\/+$/, '');
 const BRAND = 'Kunal Projects Hub';
 const DIST_DIR = path.resolve('dist');
 const PUBLIC_DIR = path.resolve('public');
@@ -49,10 +49,10 @@ const ROUTES = [
   },
   {
     path: '/projects/jsm-hr/',
-    title: `JSM WhatsApp HR Recruitment Bot — ${BRAND}`,
+    title: `WhatsApp HR Recruitment Bot — ${BRAND}`,
     description:
       'Automated WhatsApp recruitment assistant for candidate intake, screening, and HR sheet tracking.',
-    h1: 'JSM WhatsApp HR Recruitment Bot',
+    h1: 'WhatsApp HR Recruitment Bot',
     priority: '0.8',
   },
   {
@@ -73,18 +73,50 @@ const ROUTES = [
   },
   {
     path: '/projects/biodata-creation/',
-    title: `Biodata Creation System — ${BRAND}`,
+    title: `Smart Biodata Studio — ${BRAND}`,
     description:
-      'Automated biodata generation and formatting workflow integrated with core server and cloud compute.',
-    h1: 'Biodata Creation System',
+      'Automated biodata generation, image enhancement, and template formatting studio powered by FastAPI and Python.',
+    h1: 'Smart Biodata Studio',
     priority: '0.8',
   },
   {
     path: '/projects/biodata-collector/',
-    title: `Biodata Collector System — ${BRAND}`,
+    title: `Smart Biodata Collector — ${BRAND}`,
     description:
-      'Automated intake and organization pipeline for collecting biodata records into structured sheets and folders.',
-    h1: 'Biodata Collector System',
+      'Automated intake, validation, and organization pipeline collecting biodata records into Google Sheets and Drive.',
+    h1: 'Smart Biodata Collector',
+    priority: '0.8',
+  },
+  {
+    path: '/projects/matrimonial-team-tracker/',
+    title: `Matrimonial Service Team Tracker — ${BRAND}`,
+    description:
+      'Internal team coordination, task assignment, and follow-up tracking system for matrimonial service operations.',
+    h1: 'Matrimonial Service Team Tracker',
+    priority: '0.8',
+  },
+  {
+    path: '/projects/auto-sheet-tracker/',
+    title: `Auto Google Sheet Tracker Bot — ${BRAND}`,
+    description:
+      'Automated bot that monitors, formats, deduplicates, and updates Google Sheets records in real time.',
+    h1: 'Auto Google Sheet Tracker Bot',
+    priority: '0.8',
+  },
+  {
+    path: '/projects/n8n-local/',
+    title: `n8n Local Workflow Automation — ${BRAND}`,
+    description:
+      'Self-hosted n8n workflow automation engine running locally for zero-cost API orchestration and triggers.',
+    h1: 'n8n Local Workflow Automation',
+    priority: '0.8',
+  },
+  {
+    path: '/projects/local-ai-pc/',
+    title: `Local AI Models on Low-End PC — ${BRAND}`,
+    description:
+      'Running quantized local LLMs and offline AI inference efficiently on low-end PCs without expensive GPUs.',
+    h1: 'Local AI Models on Low-End PC',
     priority: '0.8',
   },
   {

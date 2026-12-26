@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { Search } from 'lucide-react';
 import { ProjectCard } from '../components/ProjectCard';
 import { PROJECT_CATEGORIES, PROJECTS, type ProjectCategory } from '../data/projects';
@@ -6,6 +7,7 @@ import { PROJECT_CATEGORIES, PROJECTS, type ProjectCategory } from '../data/proj
 export function ProjectsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'All' | ProjectCategory>('All');
+  const [gridRef] = useAutoAnimate<HTMLDivElement>({ duration: 280 });
 
   const filteredProjects = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -66,7 +68,7 @@ export function ProjectsPage() {
       </div>
 
       {filteredProjects.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredProjects.map((project) => (
             <ProjectCard key={project.slug} project={project} />
           ))}

@@ -33,7 +33,7 @@ export function Navbar() {
             {SITE_CONFIG.shortMark}
           </span>
           <span>
-            KUNAL <span className="text-sky-500 dark:text-sky-400">PROJECTS HUB</span>
+            KUNAL SINGH <span className="text-sky-500 dark:text-sky-400">PROJECTS HUB</span>
           </span>
         </Link>
 

@@ -2,10 +2,25 @@ import { ArchitectureDiagram } from '../components/ArchitectureDiagram';
 
 const STACK_GROUPS = [
   {
-    title: 'Public Frontend & UI',
+    title: 'Public Frontend & Motion UI Skills',
     cost: '₹0 (Open Source)',
-    items: ['React 19', 'TypeScript', 'Vite', 'Tailwind CSS', 'Lucide Icons', 'React Router'],
-    notes: 'Prerendered static HTML per route for fast loading and clean search engine indexing.',
+    items: [
+      'React 19',
+      'TypeScript',
+      'Vite',
+      'Tailwind CSS',
+      'GSAP',
+      'Lenis',
+      'motion.div',
+      'React Bits',
+      'Anime.js',
+      'React Spring',
+      'AutoAnimate',
+      'Rive',
+      'Magic UI',
+      'Motion Primitives',
+    ],
+    notes: 'Prerendered static HTML per route paired with modern motion and animation engineering.',
   },
   {
     title: 'Hosting, CDN & Source Control',

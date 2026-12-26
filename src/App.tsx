@@ -1,5 +1,6 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import Lenis from 'lenis';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { SeoHead } from './components/SeoHead';
@@ -24,8 +25,40 @@ function ScrollToTop() {
 }
 
 export function App() {
+  const [scrollPct, setScrollPct] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const el = document.documentElement;
+      const max = el.scrollHeight - el.clientHeight;
+      setScrollPct(max > 0 ? (el.scrollTop / max) * 100 : 0);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
+
   return (
     <BrowserRouter>
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 z-50 transition-all duration-75"
+        style={{ width: `${scrollPct}%` }}
+      />
       <ScrollToTop />
       <SeoHead />
       <div className="min-h-screen flex flex-col">

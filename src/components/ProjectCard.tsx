@@ -1,6 +1,19 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import type { ProjectItem, ProjectStatus } from '../data/projects';
+import {
+  ArrowRight,
+  Bot,
+  Cpu,
+  FileText,
+  FolderInput,
+  GitBranch,
+  MessageSquare,
+  Server,
+  TableProperties,
+  TrendingUp,
+  Users,
+  Workflow,
+} from 'lucide-react';
+import type { ProjectItem, ProjectLogoKey, ProjectStatus } from '../data/projects';
 
 const STATUS_STYLES: Record<ProjectStatus, string> = {
   Operational: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
@@ -9,14 +22,37 @@ const STATUS_STYLES: Record<ProjectStatus, string> = {
   Planned: 'bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/30',
 };
 
+const LOGO_META: Record<ProjectLogoKey, { gradient: string; Icon: typeof Bot }> = {
+  trading: { gradient: 'from-emerald-400 to-cyan-500', Icon: TrendingUp },
+  jarvis: { gradient: 'from-sky-400 to-indigo-600', Icon: Bot },
+  hr: { gradient: 'from-green-400 to-emerald-600', Icon: MessageSquare },
+  automation: { gradient: 'from-violet-400 to-indigo-600', Icon: Workflow },
+  server: { gradient: 'from-amber-400 to-orange-600', Icon: Server },
+  'biodata-studio': { gradient: 'from-cyan-400 to-blue-600', Icon: FileText },
+  'biodata-collector': { gradient: 'from-indigo-400 to-purple-600', Icon: FolderInput },
+  'team-tracker': { gradient: 'from-pink-400 to-rose-600', Icon: Users },
+  'sheet-tracker': { gradient: 'from-teal-400 to-emerald-600', Icon: TableProperties },
+  n8n: { gradient: 'from-orange-400 to-rose-500', Icon: GitBranch },
+  'local-ai': { gradient: 'from-fuchsia-400 to-indigo-600', Icon: Cpu },
+};
+
 export function ProjectCard({ project }: { project: ProjectItem }) {
+  const { gradient, Icon } = LOGO_META[project.logo];
+
   return (
-    <article className="p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-sky-400/50 transition-all flex flex-col justify-between">
+    <article className="group p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-sky-400/60 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-sky-500/10 transition-all duration-300 flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <span className="text-xs font-medium text-[var(--text-muted)]">{project.category}</span>
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2.5">
+            <span
+              className={`w-9 h-9 rounded-xl bg-gradient-to-br ${gradient} flex items-center justify-center text-white shadow-md shrink-0`}
+            >
+              <Icon className="w-4 h-4" />
+            </span>
+            <span className="text-xs font-medium text-[var(--text-muted)]">{project.category}</span>
+          </div>
           <span
-            className={`px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${STATUS_STYLES[project.status]}`}
+            className={`px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0 ${STATUS_STYLES[project.status]}`}
           >
             {project.status}
           </span>

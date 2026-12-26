@@ -1,10 +1,10 @@
 export const SITE_CONFIG = {
   brandName: 'Kunal Projects Hub',
-  shortMark: 'KP',
-  ownerName: 'Kunal',
+  shortMark: 'KS',
+  ownerName: 'Kunal Singh',
   tagline: 'Zero-Cost Digital Ecosystem for AI Systems, Trading & Business Automation',
-  // Update VITE_SITE_URL in Cloudflare Pages or .env when your chosen pages.dev subdomain is live
-  siteUrl: (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/+$/, '') || 'https://kunal-projects-hub.pages.dev',
+  // Update VITE_SITE_URL in Cloudflare or .env if you attach a custom domain later
+  siteUrl: (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/+$/, '') || 'https://kunal-projects-hub.kunalaxisdirect.workers.dev',
   // Configure your real public contact email via VITE_CONTACT_EMAIL before production deployment
   contactEmail: (import.meta.env.VITE_CONTACT_EMAIL as string | undefined) || '',
   // Optional free Formspree / Web3Forms endpoint via env var; falls back to mailto when unset
