@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kunal-projects-hub.pages.dev/sitemap.xml

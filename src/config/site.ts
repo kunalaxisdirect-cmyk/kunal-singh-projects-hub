@@ -1,0 +1,25 @@
+export const SITE_CONFIG = {
+  brandName: 'Kunal Projects Hub',
+  shortMark: 'KP',
+  ownerName: 'Kunal',
+  tagline: 'Zero-Cost Digital Ecosystem for AI Systems, Trading & Business Automation',
+  // Update VITE_SITE_URL in Cloudflare Pages or .env when your chosen pages.dev subdomain is live
+  siteUrl: (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/+$/, '') || 'https://kunal-projects-hub.pages.dev',
+  // Configure your real public contact email via VITE_CONTACT_EMAIL before production deployment
+  contactEmail: (import.meta.env.VITE_CONTACT_EMAIL as string | undefined) || '',
+  // Optional free Formspree / Web3Forms endpoint via env var; falls back to mailto when unset
+  contactEndpoint: (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined) || '',
+  suggestedSubdomains: [
+    'kunal-projects-hub.pages.dev',
+    'kunal-tech-hub.pages.dev',
+    'kunal-ai-labs.pages.dev',
+    'kunal-automation.pages.dev',
+  ],
+  navLinks: [
+    { label: 'Home', to: '/' },
+    { label: 'Projects', to: '/projects/' },
+    { label: 'Technology', to: '/technology/' },
+    { label: 'About', to: '/about/' },
+    { label: 'Contact', to: '/contact/' },
+  ],
+} as const;
