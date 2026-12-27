@@ -28,6 +28,42 @@ interface PortalPreset {
 }
 
 const CORE_BASE_URL = (SITE_CONFIG.biodataStudioUrl || '').replace(/\/+$/, '');
+const BACKUP_CORE_URL = (SITE_CONFIG.biodataBackupUrl || '').replace(/\/+$/, '');
+
+function buildTargetUrl(baseUrl: string, slug: string): string {
+  if (!baseUrl) return '';
+  if (slug === 'biodata-creation') return baseUrl;
+  if (slug === 'biodata-collector') return `${baseUrl}/c/collector/`;
+  return `${baseUrl}/core-server/`;
+}
+
+async function checkServerReachable(urlToCheck: string): Promise<{ ok: boolean; detail: string }> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 3500);
+  try {
+    const res = await fetch(`${urlToCheck}/health`, { method: 'GET', signal: controller.signal });
+    if (res.ok) {
+      const data = (await res.json().catch(() => null)) as { app?: string; status?: string } | null;
+      return {
+        ok: true,
+        detail: data?.app ? `${data.app} (${data.status || 'healthy'})` : 'Server online',
+      };
+    }
+    return { ok: false, detail: `HTTP ${res.status}` };
+  } catch {
+    try {
+      const noCorsCtrl = new AbortController();
+      const noCorsTimer = window.setTimeout(() => noCorsCtrl.abort(), 3500);
+      await fetch(`${urlToCheck}/health`, { method: 'GET', mode: 'no-cors', signal: noCorsCtrl.signal });
+      window.clearTimeout(noCorsTimer);
+      return { ok: true, detail: 'Server reachable' };
+    } catch {
+      return { ok: false, detail: 'Server unreachable' };
+    }
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
 
 const PORTAL_PRESETS: Record<string, PortalPreset> = {
   'biodata-creation': {
@@ -205,25 +241,48 @@ export function ProjectPortalWorkspace({
       return;
     }
     setServerStatus('checking');
-    try {
-      const res = await fetch(`${urlToCheck}/health`, { method: 'GET' });
-      if (res.ok) {
-        const data = (await res.json().catch(() => null)) as { app?: string; status?: string } | null;
+
+    // If using configured Core Server pair, probe Primary (Phone) first and auto-failover to Backup (Desktop)
+    const isManagedPair =
+      CORE_BASE_URL &&
+      (urlToCheck === buildTargetUrl(CORE_BASE_URL, projectSlug) ||
+        (BACKUP_CORE_URL && urlToCheck === buildTargetUrl(BACKUP_CORE_URL, projectSlug)));
+
+    if (isManagedPair) {
+      const primaryCheck = await checkServerReachable(CORE_BASE_URL);
+      if (primaryCheck.ok) {
+        const primaryUrl = buildTargetUrl(CORE_BASE_URL, projectSlug);
+        setActivePortalUrl(primaryUrl);
+        setServerUrl(primaryUrl);
         setServerStatus('online');
-        setServerDetail(data?.app ? `${data.app} (${data.status || 'healthy'})` : `${preset.label} online`);
+        setServerDetail(`Phone Core Server Online — ${primaryCheck.detail}`);
         return;
       }
-      setServerStatus('offline');
-      setServerDetail(`HTTP ${res.status}`);
-    } catch {
-      try {
-        await fetch(urlToCheck, { method: 'GET', mode: 'no-cors' });
-        setServerStatus('online');
-        setServerDetail('Server reachable');
-      } catch {
-        setServerStatus('offline');
-        setServerDetail('Server unreachable — start this project server or check Tailscale.');
+
+      if (BACKUP_CORE_URL) {
+        const backupCheck = await checkServerReachable(BACKUP_CORE_URL);
+        if (backupCheck.ok) {
+          const backupUrl = buildTargetUrl(BACKUP_CORE_URL, projectSlug);
+          setActivePortalUrl(backupUrl);
+          setServerUrl(backupUrl);
+          setServerStatus('online');
+          setServerDetail(`Phone offline → Auto-connected to Desktop Server`);
+          return;
+        }
       }
+
+      setServerStatus('offline');
+      setServerDetail('Phone & Desktop servers unreachable — verify Tailscale is connected.');
+      return;
+    }
+
+    const singleCheck = await checkServerReachable(urlToCheck);
+    if (singleCheck.ok) {
+      setServerStatus('online');
+      setServerDetail(singleCheck.detail);
+    } else {
+      setServerStatus('offline');
+      setServerDetail('Server unreachable — start this project server or check Tailscale.');
     }
   }
 
@@ -231,35 +290,55 @@ export function ProjectPortalWorkspace({
     if (!activePortalUrl || !isValidEndpoint(activePortalUrl)) return;
     let cancelled = false;
     (async () => {
-      try {
-        const res = await fetch(`${activePortalUrl}/health`, { method: 'GET' });
+      const isManagedPair =
+        CORE_BASE_URL &&
+        (activePortalUrl === buildTargetUrl(CORE_BASE_URL, projectSlug) ||
+          (BACKUP_CORE_URL && activePortalUrl === buildTargetUrl(BACKUP_CORE_URL, projectSlug)));
+
+      if (isManagedPair) {
+        const primaryCheck = await checkServerReachable(CORE_BASE_URL);
         if (cancelled) return;
-        if (res.ok) {
-          const data = (await res.json().catch(() => null)) as { app?: string; status?: string } | null;
+        if (primaryCheck.ok) {
+          const primaryUrl = buildTargetUrl(CORE_BASE_URL, projectSlug);
+          setActivePortalUrl(primaryUrl);
+          setServerUrl(primaryUrl);
           setServerStatus('online');
-          setServerDetail(data?.app ? `${data.app} (${data.status || 'healthy'})` : `${preset.label} online`);
+          setServerDetail(`Phone Core Server Online — ${primaryCheck.detail}`);
           return;
         }
-        setServerStatus('offline');
-        setServerDetail(`HTTP ${res.status}`);
-      } catch {
-        if (cancelled) return;
-        try {
-          await fetch(activePortalUrl, { method: 'GET', mode: 'no-cors' });
+
+        if (BACKUP_CORE_URL) {
+          const backupCheck = await checkServerReachable(BACKUP_CORE_URL);
           if (cancelled) return;
-          setServerStatus('online');
-          setServerDetail('Server reachable');
-        } catch {
-          if (cancelled) return;
-          setServerStatus('offline');
-          setServerDetail('Server unreachable — start this project server or check Tailscale.');
+          if (backupCheck.ok) {
+            const backupUrl = buildTargetUrl(BACKUP_CORE_URL, projectSlug);
+            setActivePortalUrl(backupUrl);
+            setServerUrl(backupUrl);
+            setServerStatus('online');
+            setServerDetail('Phone offline → Auto-connected to Desktop Server');
+            return;
+          }
         }
+
+        setServerStatus('offline');
+        setServerDetail('Phone & Desktop servers unreachable — verify Tailscale is connected.');
+        return;
+      }
+
+      const singleCheck = await checkServerReachable(activePortalUrl);
+      if (cancelled) return;
+      if (singleCheck.ok) {
+        setServerStatus('online');
+        setServerDetail(singleCheck.detail);
+      } else {
+        setServerStatus('offline');
+        setServerDetail('Server unreachable — start this project server or check Tailscale.');
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [activePortalUrl, preset.label]);
+  }, [activePortalUrl, projectSlug]);
 
   async function handleAuthSubmit(e: FormEvent) {
     e.preventDefault();
