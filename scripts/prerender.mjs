@@ -168,15 +168,23 @@ function buildRouteHtml(baseHtml, route) {
 
   const jsonLd = JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: route.title,
-    description: route.description,
-    url: canonical,
-    isPartOf: {
-      '@type': 'WebSite',
-      name: BRAND,
-      url: SITE_URL,
-    },
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        name: BRAND,
+        alternateName: 'Kunal Singh Projects Hub',
+        url: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'WebPage',
+        '@id': `${canonical}#webpage`,
+        name: route.title,
+        description: route.description,
+        url: canonical,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+      },
+    ],
   });
 
   let html = baseHtml;
