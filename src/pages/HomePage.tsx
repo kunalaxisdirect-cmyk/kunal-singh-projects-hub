@@ -127,12 +127,18 @@ export function HomePage() {
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <a
-                href="#showcase"
+              <Link
+                to="/portal/"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-cyan-400 to-sky-500 hover:opacity-95 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition-all"
               >
-                Explore All {PROJECTS.length} Systems
+                Open Biodata Portal
                 <ArrowRight className="w-4 h-4" />
+              </Link>
+              <a
+                href="#showcase"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-cyan-400/50 text-sm font-semibold transition-all"
+              >
+                Explore All {PROJECTS.length} Systems
               </a>
               <Link
                 to="/technology/"

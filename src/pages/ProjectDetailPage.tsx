@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Info, Layers, Rocket, ShieldAlert } from 'lucide-react';
-import { BiodataTeamWorkspace } from '../components/BiodataTeamWorkspace';
+import { ProjectPortalWorkspace } from '../components/BiodataTeamWorkspace';
 import { getProjectBySlug } from '../data/projects';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -36,8 +36,12 @@ export function ProjectDetailPage() {
       </header>
 
       <div className="space-y-8">
-        {/* Protected Team Workspace at the top for Smart Biodata Studio */}
-        {project.slug === 'biodata-creation' && <BiodataTeamWorkspace />}
+        {/* Dedicated Isolated Live Portal for the current project */}
+        <ProjectPortalWorkspace
+          key={project.slug}
+          projectSlug={project.slug}
+          projectName={project.shortName}
+        />
 
         {/* Status & Transparency Note */}
         <section className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 flex items-start gap-3 text-xs sm:text-sm">

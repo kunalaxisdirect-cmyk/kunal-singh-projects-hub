@@ -8,6 +8,9 @@ import { SeoHead } from './components/SeoHead';
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
+const BiodataPortalPage = lazy(() =>
+  import('./pages/BiodataPortalPage').then((m) => ({ default: m.BiodataPortalPage })),
+);
 const ProjectDetailPage = lazy(() =>
   import('./pages/ProjectDetailPage').then((m) => ({ default: m.ProjectDetailPage })),
 );
@@ -85,6 +88,8 @@ export function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/about/" element={<AboutPage />} />
               <Route path="/about" element={<AboutPage />} />
+              <Route path="/portal/" element={<BiodataPortalPage />} />
+              <Route path="/portal" element={<BiodataPortalPage />} />
               <Route path="/projects/" element={<ProjectsPage />} />
               <Route path="/projects" element={<ProjectsPage />} />
               <Route path="/projects/:slug/" element={<ProjectDetailPage />} />

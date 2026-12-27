@@ -7,6 +7,7 @@ const DIST_DIR = path.resolve('dist');
 const EXPECTED_ROUTES = [
   '/',
   '/about/',
+  '/portal/',
   '/projects/',
   '/projects/ai-trading/',
   '/projects/jarvis/',

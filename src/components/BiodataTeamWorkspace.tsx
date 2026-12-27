@@ -1,68 +1,328 @@
-import { useState, type FormEvent } from 'react';
-import { CheckCircle2, ExternalLink, Lock, LogOut, Maximize2, Settings, ShieldCheck, UserPlus } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import {
+  Activity,
+  CheckCircle2,
+  ExternalLink,
+  Globe,
+  Lock,
+  LogOut,
+  Maximize2,
+  RefreshCw,
+  Server,
+  Settings,
+  ShieldCheck,
+  UserPlus,
+} from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
 
-const STORAGE_URL_KEY = 'kph_biodata_server_url';
 const STORAGE_USER_KEY = 'kph_biodata_user_id';
+const STORAGE_TOKEN_KEY = 'kph_biodata_auth_token';
+
+interface PortalPreset {
+  title: string;
+  label: string;
+  description: string;
+  presetUrl: string;
+  presetLabel: string;
+  defaultEnvUrl?: string;
+}
+
+const PORTAL_PRESETS: Record<string, PortalPreset> = {
+  'biodata-creation': {
+    title: 'Smart Biodata Studio — Live Portal',
+    label: 'Biodata Studio',
+    description: 'Main Creator Workspace',
+    presetUrl: 'http://127.0.0.1:8000',
+    presetLabel: 'Use Localhost (:8000)',
+    defaultEnvUrl: SITE_CONFIG.biodataStudioUrl,
+  },
+  'biodata-collector': {
+    title: 'Smart Biodata Collector — Live Portal',
+    label: 'Bio Collector',
+    description: 'Intake & Sync Dashboard',
+    presetUrl: 'http://127.0.0.1:4000',
+    presetLabel: 'Use Collector (:4000)',
+  },
+  'multi-bot': {
+    title: 'Multi-Bot Core Server — Live Portal',
+    label: 'Core Server Hub',
+    description: 'Orchestrator & Failover Control',
+    presetUrl: 'http://127.0.0.1:8000/core-server/',
+    presetLabel: 'Use Core Hub (:8000)',
+  },
+  'ai-trading': {
+    title: 'AI Trading Platform — Live Portal',
+    label: 'AI Trading Bot',
+    description: 'NIFTY / BANKNIFTY Research & Execution',
+    presetUrl: 'http://127.0.0.1:8001',
+    presetLabel: 'Use Trading (:8001)',
+  },
+  jarvis: {
+    title: 'JARVIS AI Assistant — Live Portal',
+    label: 'JARVIS Assistant',
+    description: 'Personal AI & Task Orchestrator',
+    presetUrl: 'http://127.0.0.1:8002',
+    presetLabel: 'Use JARVIS (:8002)',
+  },
+  'jsm-hr': {
+    title: 'WhatsApp HR Recruitment Bot — Live Portal',
+    label: 'WhatsApp HR Bot',
+    description: 'Candidate Intake & Screening Console',
+    presetUrl: 'http://127.0.0.1:8003',
+    presetLabel: 'Use HR Bot (:8003)',
+  },
+  automation: {
+    title: 'Business Automation Systems — Live Portal',
+    label: 'Automation Console',
+    description: 'Drive, Sheets & Ops Runners',
+    presetUrl: 'http://127.0.0.1:8004',
+    presetLabel: 'Use Automation (:8004)',
+  },
+  'matrimonial-team-tracker': {
+    title: 'Matrimonial Team Tracker — Live Portal',
+    label: 'Team Tracker',
+    description: 'Follow-ups & Task Assignment',
+    presetUrl: 'http://127.0.0.1:8005',
+    presetLabel: 'Use Tracker (:8005)',
+  },
+  'auto-sheet-tracker': {
+    title: 'Auto Sheet Tracker Bot — Live Portal',
+    label: 'Sheet Tracker Bot',
+    description: 'Real-Time Google Sheets Sync',
+    presetUrl: 'http://127.0.0.1:8006',
+    presetLabel: 'Use Sheet Bot (:8006)',
+  },
+  'n8n-local': {
+    title: 'n8n Local Workflows — Live Portal',
+    label: 'n8n Local',
+    description: 'Self-Hosted Workflow Editor',
+    presetUrl: 'http://127.0.0.1:5678',
+    presetLabel: 'Use Local n8n (:5678)',
+  },
+  'local-ai-pc': {
+    title: 'Local AI (Low-End PC) — Live Portal',
+    label: 'Local AI Runtime',
+    description: 'Quantized LLM Inference UI',
+    presetUrl: 'http://127.0.0.1:11434',
+    presetLabel: 'Use Local AI (:11434)',
+  },
+};
 
 function normalizeServerUrl(raw: string): string {
-  return raw.trim().replace(/\/+$/, '');
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  if (!/^https?:\/\//i.test(trimmed)) {
+    return `http://${trimmed}`;
+  }
+  return trimmed;
 }
 
 function isValidEndpoint(url: string): boolean {
   try {
     const parsed = new URL(url);
-    return parsed.protocol === 'https:' || parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
   } catch {
     return false;
   }
 }
 
-export function BiodataTeamWorkspace() {
-  const savedUrl = normalizeServerUrl(localStorage.getItem(STORAGE_URL_KEY) || SITE_CONFIG.biodataStudioUrl || '');
-  const [serverUrl, setServerUrl] = useState(savedUrl);
-  const [activePortalUrl, setActivePortalUrl] = useState(() => (isValidEndpoint(savedUrl) ? savedUrl : ''));
+export interface ProjectPortalWorkspaceProps {
+  projectSlug?: string;
+  projectName?: string;
+}
+
+export function ProjectPortalWorkspace({
+  projectSlug = 'biodata-creation',
+  projectName = 'Smart Biodata Studio',
+}: ProjectPortalWorkspaceProps) {
+  const preset: PortalPreset = PORTAL_PRESETS[projectSlug] || {
+    title: `${projectName} — Live Portal`,
+    label: projectName,
+    description: 'Dedicated Project Workspace',
+    presetUrl: 'http://127.0.0.1:8000',
+    presetLabel: 'Use Localhost (:8000)',
+  };
+
+  const storageUrlKey = `kph_portal_url_${projectSlug}`;
+  const legacyUrl =
+    projectSlug === 'biodata-creation' && typeof window !== 'undefined'
+      ? localStorage.getItem('kph_biodata_server_url') || ''
+      : '';
+
+  const initialUrl =
+    typeof window !== 'undefined'
+      ? normalizeServerUrl(localStorage.getItem(storageUrlKey) || legacyUrl || preset.defaultEnvUrl || '')
+      : '';
+
+  const [serverUrl, setServerUrl] = useState(initialUrl);
+  const [activePortalUrl, setActivePortalUrl] = useState(() => (isValidEndpoint(initialUrl) ? initialUrl : ''));
+
+  const [serverStatus, setServerStatus] = useState<'idle' | 'checking' | 'online' | 'offline'>('idle');
+  const [serverDetail, setServerDetail] = useState('');
 
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [userId, setUserId] = useState('');
   const [passcode, setPasscode] = useState('');
-  const [signedInUser, setSignedInUser] = useState(() => localStorage.getItem(STORAGE_USER_KEY) || '');
+  const [signedInUser, setSignedInUser] = useState(() =>
+    typeof window !== 'undefined' ? localStorage.getItem(STORAGE_USER_KEY) || '' : '',
+  );
   const [authFeedback, setAuthFeedback] = useState('');
-  const [showServerSettings, setShowServerSettings] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isSubmittingAuth, setIsSubmittingAuth] = useState(false);
 
-  function handleAuthSubmit(e: FormEvent) {
+  const [showServerSettings, setShowServerSettings] = useState(false);
+  const [showEmbed, setShowEmbed] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [iframeKey, setIframeKey] = useState(0);
+
+  async function probeServer(urlToCheck: string) {
+    if (!isValidEndpoint(urlToCheck)) {
+      setServerStatus('idle');
+      setServerDetail('');
+      return;
+    }
+    setServerStatus('checking');
+    try {
+      const res = await fetch(`${urlToCheck}/health`, { method: 'GET' });
+      if (res.ok) {
+        const data = (await res.json().catch(() => null)) as { app?: string; status?: string } | null;
+        setServerStatus('online');
+        setServerDetail(data?.app ? `${data.app} (${data.status || 'healthy'})` : `${preset.label} online`);
+        return;
+      }
+      setServerStatus('offline');
+      setServerDetail(`HTTP ${res.status}`);
+    } catch {
+      try {
+        await fetch(urlToCheck, { method: 'GET', mode: 'no-cors' });
+        setServerStatus('online');
+        setServerDetail('Server reachable');
+      } catch {
+        setServerStatus('offline');
+        setServerDetail('Server unreachable — start this project server or check Tailscale.');
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (!activePortalUrl || !isValidEndpoint(activePortalUrl)) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${activePortalUrl}/health`, { method: 'GET' });
+        if (cancelled) return;
+        if (res.ok) {
+          const data = (await res.json().catch(() => null)) as { app?: string; status?: string } | null;
+          setServerStatus('online');
+          setServerDetail(data?.app ? `${data.app} (${data.status || 'healthy'})` : `${preset.label} online`);
+          return;
+        }
+        setServerStatus('offline');
+        setServerDetail(`HTTP ${res.status}`);
+      } catch {
+        if (cancelled) return;
+        try {
+          await fetch(activePortalUrl, { method: 'GET', mode: 'no-cors' });
+          if (cancelled) return;
+          setServerStatus('online');
+          setServerDetail('Server reachable');
+        } catch {
+          if (cancelled) return;
+          setServerStatus('offline');
+          setServerDetail('Server unreachable — start this project server or check Tailscale.');
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activePortalUrl, preset.label]);
+
+  async function handleAuthSubmit(e: FormEvent) {
     e.preventDefault();
     const cleanUser = userId.trim();
-    if (cleanUser.length < 3 || passcode.trim().length < 4) {
-      setAuthFeedback('Enter a valid Team ID / Email (min 3 chars) and Access Code (min 4 chars).');
+    const cleanPass = passcode.trim();
+    if (cleanUser.length < 3 || cleanPass.length < 4) {
+      setAuthFeedback('Enter a valid Team ID / Username (min 3 chars) and Access Code (min 4 chars).');
       return;
+    }
+
+    setIsSubmittingAuth(true);
+    setAuthFeedback('');
+
+    if (activePortalUrl) {
+      const endpoint = authMode === 'signup' ? '/api/auth/register' : '/api/auth/login';
+      try {
+        const res = await fetch(`${activePortalUrl}${endpoint}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: cleanUser, password: cleanPass }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          access_token?: string;
+          token?: string;
+          detail?: string;
+          message?: string;
+        };
+
+        if (res.ok) {
+          const token = data.access_token || data.token || '';
+          if (token) localStorage.setItem(STORAGE_TOKEN_KEY, token);
+          localStorage.setItem(STORAGE_USER_KEY, cleanUser);
+          setSignedInUser(cleanUser);
+          setAuthFeedback(
+            authMode === 'signup'
+              ? `Account registered & signed in as ${cleanUser}.`
+              : `Authenticated as ${cleanUser}.`,
+          );
+          setIsSubmittingAuth(false);
+          return;
+        }
+
+        if (res.status === 401 || res.status === 403) {
+          setAuthFeedback(data.detail || data.message || 'Invalid credentials.');
+          setIsSubmittingAuth(false);
+          return;
+        }
+      } catch {
+        // Fallback to local portal session when CORS blocks browser fetch
+      }
     }
 
     localStorage.setItem(STORAGE_USER_KEY, cleanUser);
     setSignedInUser(cleanUser);
     setAuthFeedback(
       authMode === 'signup'
-        ? `ID created & signed in as ${cleanUser}.`
-        : `Welcome back, ${cleanUser}. Session active.`,
+        ? `Portal session created for ${cleanUser}.`
+        : `Portal session active for ${cleanUser}.`,
     );
+    setIsSubmittingAuth(false);
+  }
+
+  function applyEndpoint(rawUrl: string) {
+    const cleanUrl = normalizeServerUrl(rawUrl);
+    if (!isValidEndpoint(cleanUrl)) {
+      setAuthFeedback('Enter a valid Server URL (e.g. 127.0.0.1:8000).');
+      return;
+    }
+    localStorage.setItem(storageUrlKey, cleanUrl);
+    if (projectSlug === 'biodata-creation') {
+      localStorage.setItem('kph_biodata_server_url', cleanUrl);
+    }
+    setServerUrl(cleanUrl);
+    setActivePortalUrl(cleanUrl);
+    setShowServerSettings(false);
+    setAuthFeedback(`${preset.label} endpoint linked.`);
+    setIframeKey((k) => k + 1);
   }
 
   function handleSaveServerUrl(e: FormEvent) {
     e.preventDefault();
-    const cleanUrl = normalizeServerUrl(serverUrl);
-    if (!isValidEndpoint(cleanUrl)) {
-      setAuthFeedback('Enter a valid HTTPS Core Server URL (or http://127.0.0.1:8000 for local).');
-      return;
-    }
-    localStorage.setItem(STORAGE_URL_KEY, cleanUrl);
-    setActivePortalUrl(cleanUrl);
-    setShowServerSettings(false);
-    setAuthFeedback('Core Server endpoint connected.');
+    applyEndpoint(serverUrl);
   }
 
   function handleSignOut() {
     localStorage.removeItem(STORAGE_USER_KEY);
+    localStorage.removeItem(STORAGE_TOKEN_KEY);
     setSignedInUser('');
     setPasscode('');
     setAuthFeedback('');
@@ -75,17 +335,49 @@ export function BiodataTeamWorkspace() {
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-600 dark:text-cyan-400 text-xs font-semibold mb-2">
-            <Lock className="w-3.5 h-3.5" />
-            <span>{signedInUser ? `Signed in as ${signedInUser}` : 'Team & Member Access Portal'}</span>
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-600 dark:text-cyan-400 text-xs font-semibold">
+              <Lock className="w-3.5 h-3.5" />
+              <span>{signedInUser ? `Signed in as ${signedInUser}` : 'Team & Member Access Portal'}</span>
+            </span>
+
+            {activePortalUrl && (
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold ${
+                  serverStatus === 'online'
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                    : serverStatus === 'checking'
+                      ? 'border-sky-500/30 bg-sky-500/10 text-sky-500'
+                      : 'border-amber-500/30 bg-amber-500/10 text-amber-500'
+                }`}
+              >
+                <Activity className="w-3.5 h-3.5" />
+                {serverStatus === 'online'
+                  ? 'Server Online'
+                  : serverStatus === 'checking'
+                    ? 'Checking Server...'
+                    : 'Server Offline / Unreachable'}
+              </span>
+            )}
           </div>
-          <h2 className="text-2xl font-extrabold tracking-tight">Smart Biodata Studio — Live Portal</h2>
+
+          <h2 className="text-2xl font-extrabold tracking-tight">{preset.title}</h2>
           <p className="text-xs text-[var(--text-muted)] mt-1">
-            Sign in or create your ID to launch and operate the Smart Biodata Studio workspace.
+            {serverDetail || `Sign in or link your server endpoint to launch ${preset.label}.`}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {activePortalUrl && (
+            <button
+              type="button"
+              onClick={() => void probeServer(activePortalUrl)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-semibold cursor-pointer hover:border-cyan-400"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${serverStatus === 'checking' ? 'animate-spin' : ''}`} />
+              Ping
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowServerSettings((prev) => !prev)}
@@ -107,32 +399,46 @@ export function BiodataTeamWorkspace() {
         </div>
       </div>
 
-      {/* Optional Admin Core Server Endpoint Drawer (hidden by default) */}
+      {/* Per-Project Server Endpoint Configuration Drawer */}
       {showServerSettings && (
         <form
           onSubmit={handleSaveServerUrl}
-          className="p-4 rounded-2xl border border-cyan-400/30 bg-[var(--bg-elevated)] flex flex-col sm:flex-row items-stretch sm:items-end gap-3"
+          className="p-4 rounded-2xl border border-cyan-400/30 bg-[var(--bg-elevated)] space-y-3"
         >
-          <div className="flex-1">
-            <label htmlFor="admin-server-url" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
-              Core Server Endpoint (Admin Only — saved on this device)
-            </label>
-            <input
-              id="admin-server-url"
-              type="url"
-              required
-              value={serverUrl}
-              onChange={(e) => setServerUrl(e.target.value)}
-              placeholder="https://your-core-server-url"
-              className="w-full px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-xs focus:outline-none focus:border-cyan-400"
-            />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+            <div className="flex-1">
+              <label htmlFor="admin-server-url" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
+                {preset.label} Endpoint (saved only for this project in your browser)
+              </label>
+              <input
+                id="admin-server-url"
+                type="text"
+                required
+                value={serverUrl}
+                onChange={(e) => setServerUrl(e.target.value)}
+                placeholder={preset.presetUrl.replace(/^https?:\/\//i, '')}
+                className="w-full px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-xs focus:outline-none focus:border-cyan-400"
+              />
+            </div>
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 text-xs font-bold cursor-pointer"
+            >
+              Save Endpoint
+            </button>
           </div>
-          <button
-            type="submit"
-            className="px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 text-xs font-bold cursor-pointer"
-          >
-            Save Endpoint
-          </button>
+
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
+            <span>Quick preset:</span>
+            <button
+              type="button"
+              onClick={() => applyEndpoint(preset.presetUrl)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-cyan-400 text-xs font-semibold cursor-pointer"
+            >
+              <Server className="w-3 h-3 text-cyan-400" />
+              {preset.presetLabel}
+            </button>
+          </div>
         </form>
       )}
 
@@ -166,7 +472,7 @@ export function BiodataTeamWorkspace() {
 
           <div>
             <label htmlFor="portal-user-id" className="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">
-              Team ID or Email
+              Team ID or Username
             </label>
             <input
               id="portal-user-id"
@@ -174,7 +480,7 @@ export function BiodataTeamWorkspace() {
               required
               value={userId}
               onChange={(e) => setUserId(e.target.value)}
-              placeholder="e.g., kunal@team or member-01"
+              placeholder="e.g., kunal@team or Kunalsingh"
               className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-xs focus:outline-none focus:border-cyan-400"
             />
           </div>
@@ -196,9 +502,14 @@ export function BiodataTeamWorkspace() {
 
           <button
             type="submit"
-            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 text-xs font-bold cursor-pointer hover:opacity-95"
+            disabled={isSubmittingAuth}
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 text-xs font-bold cursor-pointer hover:opacity-95 disabled:opacity-60"
           >
-            {authMode === 'signup' ? 'Create ID & Open Studio →' : 'Sign In & Open Studio →'}
+            {isSubmittingAuth
+              ? 'Connecting...'
+              : authMode === 'signup'
+                ? `Create ID & Open ${preset.label} →`
+                : `Sign In & Open ${preset.label} →`}
           </button>
 
           {authFeedback && <p className="text-xs text-amber-500 text-center">{authFeedback}</p>}
@@ -211,43 +522,124 @@ export function BiodataTeamWorkspace() {
               <span>{authFeedback || `Active session for ${signedInUser}`}</span>
             </div>
             {activePortalUrl && (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setIsExpanded((prev) => !prev)}
+                  onClick={() => setShowEmbed((prev) => !prev)}
                   className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-emerald-500/30 text-[11px] font-semibold cursor-pointer"
                 >
-                  <Maximize2 className="w-3 h-3" />
-                  {isExpanded ? 'Compact' : 'Expand'}
+                  {showEmbed ? 'Hide Embed' : 'Embed View'}
                 </button>
+                {showEmbed && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setIframeKey((k) => k + 1)}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-emerald-500/30 text-[11px] font-semibold cursor-pointer"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      Reload
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsExpanded((prev) => !prev)}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-emerald-500/30 text-[11px] font-semibold cursor-pointer"
+                    >
+                      <Maximize2 className="w-3 h-3" />
+                      {isExpanded ? 'Compact' : 'Expand'}
+                    </button>
+                  </>
+                )}
                 <a
                   href={activePortalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-500 text-slate-950 text-[11px] font-bold"
                 >
-                  Open Full Studio <ExternalLink className="w-3 h-3" />
+                  Open {preset.label} <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
             )}
           </div>
 
           {activePortalUrl ? (
-            <div className="rounded-2xl border border-cyan-400/30 overflow-hidden bg-slate-950">
-              <iframe
-                title="Smart Biodata Studio Live Portal"
-                src={activePortalUrl}
-                className={`w-full border-0 bg-white ${isExpanded ? 'h-[82vh]' : 'h-[620px]'}`}
-                sandbox="allow-same-origin allow-scripts allow-forms allow-downloads allow-popups"
-              />
-            </div>
+            <>
+              {showEmbed ? (
+                <>
+                  <div className="rounded-2xl border border-cyan-400/30 overflow-hidden bg-slate-950">
+                    <iframe
+                      key={iframeKey}
+                      title={preset.title}
+                      src={activePortalUrl}
+                      className={`w-full border-0 bg-white ${isExpanded ? 'h-[82vh]' : 'h-[620px]'}`}
+                      sandbox="allow-same-origin allow-scripts allow-forms allow-downloads allow-popups"
+                    />
+                  </div>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    Note: If the server sends <code>X-Frame-Options: SAMEORIGIN</code>, browsers block iframe embedding
+                    across different ports/domains. Use <strong>Open {preset.label} ↗</strong> for direct full-screen
+                    access.
+                  </p>
+                </>
+              ) : (
+                <div className="p-6 sm:p-8 rounded-2xl border border-cyan-400/25 bg-[var(--bg-elevated)] text-center space-y-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-500 dark:text-cyan-400 text-xs font-semibold">
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>Ready to Launch: {preset.label}</span>
+                  </div>
+                  <h3 className="text-lg font-bold">{preset.description}</h3>
+                  <p className="text-xs text-[var(--text-muted)] max-w-lg mx-auto leading-relaxed">
+                    Connected to{' '}
+                    <code className="px-1.5 py-0.5 rounded bg-[var(--bg-card)]">
+                      {activePortalUrl.replace(/^https?:\/\//i, '')}
+                    </code>
+                    . Click below to open {preset.label} in a dedicated tab with full login &amp; cookie support.
+                  </p>
+                  <div className="flex flex-wrap justify-center gap-3 pt-1">
+                    <a
+                      href={activePortalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 text-xs font-bold shadow-lg shadow-cyan-500/20 hover:opacity-95"
+                    >
+                      Launch {preset.label}
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setShowEmbed(true)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] text-xs font-semibold cursor-pointer hover:border-cyan-400"
+                    >
+                      Try Embedded View
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
           ) : (
-            <div className="p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-center space-y-3">
-              <p className="text-sm font-semibold">Core Server Endpoint Not Linked Yet</p>
+            <div className="p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-center space-y-4">
+              <p className="text-sm font-semibold">{preset.label} Endpoint Not Linked Yet</p>
               <p className="text-xs text-[var(--text-muted)] max-w-md mx-auto">
-                Click the <strong>Server</strong> button at the top-right to link your running Core Server HTTPS URL
-                once, and your live Biodata Studio will load right here.
+                Click <strong>{preset.presetLabel}</strong> below if {preset.label} is running locally, or click{' '}
+                <strong>Server</strong> at the top-right to paste its custom URL.
               </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => applyEndpoint(preset.presetUrl)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cyan-400 text-slate-950 text-xs font-bold cursor-pointer"
+                >
+                  <Server className="w-3.5 h-3.5" />
+                  {preset.presetLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowServerSettings(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] text-xs font-semibold cursor-pointer"
+                >
+                  Enter Custom Server URL
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -259,4 +651,8 @@ export function BiodataTeamWorkspace() {
       </p>
     </section>
   );
+}
+
+export function BiodataTeamWorkspace() {
+  return <ProjectPortalWorkspace projectSlug="biodata-creation" projectName="Smart Biodata Studio" />;
 }

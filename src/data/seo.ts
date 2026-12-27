@@ -32,6 +32,17 @@ const STATIC_ROUTE_META: Record<string, RouteSeoMeta> = {
       { name: 'About', path: '/about/' },
     ],
   },
+  '/portal/': {
+    path: '/portal/',
+    title: `Biodata Portal — ${SITE_CONFIG.brandName}`,
+    description:
+      'Protected Team & Member Access Portal for Smart Biodata Studio, Core Server Hub, and Bio Collector.',
+    ogType: 'website',
+    breadcrumbs: [
+      { name: 'Home', path: '/' },
+      { name: 'Biodata Portal', path: '/portal/' },
+    ],
+  },
   '/projects/': {
     path: '/projects/',
     title: `All Projects — ${SITE_CONFIG.brandName}`,

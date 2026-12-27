@@ -22,6 +22,7 @@ export const SITE_CONFIG = {
   ],
   navLinks: [
     { label: 'Home', to: '/' },
+    { label: 'Biodata Portal', to: '/portal/' },
     { label: 'Projects', to: '/projects/' },
     { label: 'Technology', to: '/technology/' },
     { label: 'About', to: '/about/' },

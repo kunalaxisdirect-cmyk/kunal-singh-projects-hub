@@ -24,6 +24,14 @@ const ROUTES = [
     priority: '0.8',
   },
   {
+    path: '/portal/',
+    title: `Biodata Portal — ${BRAND}`,
+    description:
+      'Protected Team & Member Access Portal for Smart Biodata Studio, Core Server Hub, and Bio Collector.',
+    h1: 'Smart Biodata Studio — Team Portal',
+    priority: '0.9',
+  },
+  {
     path: '/projects/',
     title: `All Projects — ${BRAND}`,
     description:
