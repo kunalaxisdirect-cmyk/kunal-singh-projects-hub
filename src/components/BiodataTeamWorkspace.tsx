@@ -156,6 +156,16 @@ export function ProjectPortalWorkspace({
   };
 
   const storageUrlKey = `kph_portal_url_${projectSlug}`;
+  const storageBaseKey = `kph_active_core_base_${projectSlug}`;
+  if (typeof window !== 'undefined' && CORE_BASE_URL) {
+    const prevBase = localStorage.getItem(storageBaseKey) || '';
+    if (prevBase !== CORE_BASE_URL) {
+      localStorage.removeItem(storageUrlKey);
+      if (projectSlug === 'biodata-creation') localStorage.removeItem('kph_biodata_server_url');
+      localStorage.setItem(storageBaseKey, CORE_BASE_URL);
+    }
+  }
+
   const legacyUrl =
     projectSlug === 'biodata-creation' && typeof window !== 'undefined'
       ? localStorage.getItem('kph_biodata_server_url') || ''
