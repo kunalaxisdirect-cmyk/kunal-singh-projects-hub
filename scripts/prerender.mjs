@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SITE_URL = (process.env.VITE_SITE_URL || 'https://kunal-projects-hub.kunalaxisdirect.workers.dev').replace(/\/+$/, '');
-const BRAND = 'Kunal Projects Hub';
+const BRAND = 'Kunal Singh Project Hub';
 const DIST_DIR = path.resolve('dist');
 const PUBLIC_DIR = path.resolve('public');
 

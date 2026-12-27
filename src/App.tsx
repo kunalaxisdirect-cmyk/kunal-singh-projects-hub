@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
+import { AnimatedBackdrop } from './components/AnimatedBackdrop';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { SeoHead } from './components/SeoHead';
@@ -74,9 +75,10 @@ export function App() {
       />
       <ScrollToTop />
       <SeoHead />
-      <div className="min-h-screen flex flex-col">
+      <div className="min-h-screen flex flex-col relative">
+        <AnimatedBackdrop />
         <Navbar />
-        <main className="flex-1">
+        <main className="flex-1 relative z-10">
           <Suspense
             fallback={
               <div className="max-w-6xl mx-auto px-4 py-20 text-center text-sm text-[var(--text-muted)]">

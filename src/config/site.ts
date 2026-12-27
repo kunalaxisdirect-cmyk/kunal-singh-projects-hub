@@ -4,7 +4,7 @@ const rawBackupUrl = (import.meta.env.VITE_BIODATA_BACKUP_URL as string | undefi
 const safeBackupUrl = /aapka|placeholder|example/i.test(rawBackupUrl) ? '' : rawBackupUrl;
 
 export const SITE_CONFIG = {
-  brandName: 'Kunal Projects Hub',
+  brandName: 'Kunal Singh Project Hub',
   shortMark: 'KS',
   ownerName: 'Kunal Singh',
   tagline: 'Zero-Cost Digital Ecosystem for AI Systems, Trading & Business Automation',

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import { motion } from 'framer-motion';
 import gsap from 'gsap';
-import { ArrowRight, Bot, Cpu, Layers, Search, ShieldCheck, Sparkles, Terminal } from 'lucide-react';
+import { ArrowRight, Bot, Cpu, Layers, Search, ShieldCheck, Terminal } from 'lucide-react';
 import { ArchitectureDiagram } from '../components/ArchitectureDiagram';
 import { ProjectCard } from '../components/ProjectCard';
 import { PROJECT_CATEGORIES, PROJECTS, type ProjectCategory } from '../data/projects';
@@ -64,6 +64,7 @@ const CONSOLE_SYSTEMS = [
 export function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<'All' | ProjectCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [heroTab, setHeroTab] = useState<'studio' | 'mesh' | 'trade'>('studio');
   const heroRef = useRef<HTMLDivElement>(null);
   const [gridRef] = useAutoAnimate<HTMLDivElement>({ duration: 280 });
 
@@ -110,33 +111,34 @@ export function HomePage() {
           className="relative max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-22 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center"
         >
           <div className="lg:col-span-7 gsap-hero-item">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-cyan-400/30 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 text-xs font-semibold mb-6">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>By Kunal Singh • Autonomous Systems Hub</span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 text-xs font-bold mb-6">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <span>NEXT-GEN AUTONOMOUS ECOSYSTEM • BY KUNAL SINGH</span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight leading-[1.08]">
-              Engineering <span className="shiny-text">Autonomous AI</span> &amp; Zero-Cost Automation
+            <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-black tracking-tighter leading-[1.04]">
+              BUILD <span className="kinetic-text">AUTONOMOUS</span>
+              <br />
+              AI &amp; LIVE SYSTEMS.
             </h1>
 
             <p className="mt-5 text-sm sm:text-base text-[var(--text-muted)] max-w-xl leading-relaxed">
-              A unified public engineering showcase featuring <strong>Smart Biodata Studio</strong>,{' '}
-              <strong>n8n Local Workflows</strong>, <strong>Low-End PC Local AI</strong>, and{' '}
-              <strong>Trading Automation</strong>—isolated from private Tailscale servers.
+              {PROJECTS.length} self-hosted AI, Trading &amp; WhatsApp systems running at{' '}
+              <strong className="text-[var(--text-main)]">₹0/month</strong> on Cloudflare + Tailscale Mesh with
+              automatic <strong className="text-sky-500 dark:text-sky-400">Phone → Desktop failover</strong>.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/portal/"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-cyan-400 to-sky-500 hover:opacity-95 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 hover:opacity-95 text-white font-extrabold text-sm shadow-xl shadow-blue-500/25 transition-transform hover:scale-105"
               >
                 Open Biodata Portal
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <a
                 href="#showcase"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-cyan-400/50 text-sm font-semibold transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-cyan-400/50 text-sm font-bold transition-all"
               >
                 Explore All {PROJECTS.length} Systems
               </a>
@@ -168,61 +170,152 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Interactive System Console */}
+          {/* Interactive 3D Floating Glassmorphic Centerpiece */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.12 }}
-            whileHover={{ y: -4 }}
-            className="lg:col-span-5"
+            className="lg:col-span-5 relative py-4"
           >
-            <div className="rounded-3xl border border-cyan-400/25 bg-[var(--bg-card)] glass-panel p-5 shadow-2xl shadow-cyan-500/10">
-              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 mb-4">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+            <div className="float-3d rounded-3xl border border-cyan-400/30 bg-[var(--bg-card)] glass-panel p-5 shadow-2xl shadow-cyan-500/15 space-y-4">
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 text-xs">
+                <div className="flex items-center gap-1 p-0.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                  {(['studio', 'mesh', 'trade'] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setHeroTab(t)}
+                      className={`px-2.5 py-1 rounded-full font-bold capitalize cursor-pointer transition-colors ${
+                        heroTab === t
+                          ? 'bg-gradient-to-r from-cyan-400 to-blue-600 text-white'
+                          : 'text-[var(--text-muted)]'
+                      }`}
+                    >
+                      {t === 'trade' ? 'Trading' : t}
+                    </button>
+                  ))}
                 </div>
-                <span className="text-[11px] font-mono text-[var(--text-muted)]">kunal-ecosystem.json</span>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 font-bold text-[11px]">
+                  ● LIVE
+                </span>
               </div>
 
-              <div className="space-y-2.5 text-xs">
-                {CONSOLE_SYSTEMS.map((item) => (
-                  <Link
-                    key={item.route}
-                    to={item.route}
-                    className="w-full p-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-cyan-400/60 transition-all flex items-center justify-between"
-                  >
-                    <div>
-                      <div className="font-bold text-[var(--text-main)]">{item.name}</div>
-                      <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{item.meta}</div>
+              {heroTab === 'studio' && (
+                <div className="space-y-3">
+                  <div className="p-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
+                    <div className="flex justify-between text-xs font-bold">
+                      <span>Smart Biodata Studio</span>
+                      <span className="text-emerald-500">200 OK</span>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 text-[10px] font-semibold">
-                      {item.badge}
-                    </span>
-                  </Link>
-                ))}
-              </div>
+                    <div className="relative h-1.5 w-full rounded-full bg-slate-500/20 overflow-hidden packet-bar" />
+                    <div className="text-[11px] text-[var(--text-muted)] font-mono">
+                      GFPGAN 2x • Phone Primary Active
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                      <div className="text-[var(--text-muted)]">Latency</div>
+                      <div className="font-black text-sm text-sky-500">31 ms</div>
+                    </div>
+                    <div className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                      <div className="text-[var(--text-muted)]">Active Bots</div>
+                      <div className="font-black text-sm">{PROJECTS.length} / {PROJECTS.length}</div>
+                    </div>
+                  </div>
+                </div>
+              )}
 
-              <div className="mt-4 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-                <span>Select any system to inspect</span>
-                <span className="text-emerald-500 dark:text-emerald-400 font-mono">Zero-Trust Isolated ✓</span>
+              {heroTab === 'mesh' && (
+                <div className="space-y-3">
+                  <div className="p-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2 text-xs">
+                    <div className="flex justify-between font-bold">
+                      <span>Phone ↔ Desktop Mesh</span>
+                      <span className="text-cyan-500">3.5s Guard</span>
+                    </div>
+                    <div className="relative h-1.5 w-full rounded-full bg-slate-500/20 overflow-hidden packet-bar" />
+                    <div className="font-mono text-[11px] text-[var(--text-muted)]">
+                      Tailscale HTTPS • Zero Public Leak
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                      <div className="text-[var(--text-muted)]">Primary</div>
+                      <div className="font-black text-sm text-emerald-500">Phone</div>
+                    </div>
+                    <div className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                      <div className="text-[var(--text-muted)]">Backup</div>
+                      <div className="font-black text-sm text-sky-500">Desktop</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {heroTab === 'trade' && (
+                <div className="space-y-3">
+                  <div className="p-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
+                    <div className="flex justify-between text-xs font-bold">
+                      <span>NIFTY / BANKNIFTY</span>
+                      <span className="text-emerald-500">Active Strategy</span>
+                    </div>
+                    <svg viewBox="0 0 180 40" className="w-full h-10" aria-hidden="true">
+                      <path
+                        d="M2 34 L30 28 L58 31 L86 16 L114 21 L142 8 L178 4"
+                        fill="none"
+                        stroke="#10b981"
+                        strokeWidth="2.4"
+                        className="spark-line"
+                      />
+                    </svg>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                      <div className="text-[var(--text-muted)]">Risk Guard</div>
+                      <div className="font-black text-sm text-emerald-500">Armed</div>
+                    </div>
+                    <div className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                      <div className="text-[var(--text-muted)]">Mode</div>
+                      <div className="font-black text-sm">Auto</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                <span>Tap any tab to inspect live</span>
+                <Link to="/portal/" className="text-sky-500 font-bold hover:underline">
+                  Open Portal →
+                </Link>
               </div>
+            </div>
+
+            <div className="bob-1 hidden sm:block absolute -top-2 right-0 px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-500 text-slate-950 font-extrabold text-xs shadow-lg">
+              ⚡ Zero Cost Edge
+            </div>
+            <div className="bob-2 hidden sm:block absolute -bottom-2 left-0 px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-extrabold text-xs shadow-lg">
+              ✦ AI + Tailscale Mesh
             </div>
           </motion.div>
         </div>
 
-        {/* Clean Single Motion Skills Marquee */}
-        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-3 overflow-hidden">
-          <div className="animate-marquee gap-4 text-[11px] font-semibold text-[var(--text-muted)]">
-            {[...MOTION_AND_STACK, ...MOTION_AND_STACK].map((item, idx) => (
-              <span
-                key={`${item}-${idx}`}
-                className="whitespace-nowrap px-3.5 py-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)]"
-              >
-                ✦ {item}
-              </span>
-            ))}
+        {/* Angled Dual-Ribbon Kinetic Marquee */}
+        <div className="space-y-2 overflow-hidden py-4">
+          <div className="-rotate-1 bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 text-white py-2 shadow-lg">
+            <div className="ribbon-l gap-6 text-xs font-black tracking-widest uppercase">
+              {[...MOTION_AND_STACK, ...MOTION_AND_STACK].map((item, idx) => (
+                <span key={`l-${item}-${idx}`} className="whitespace-nowrap">
+                  {item} ✦
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="rotate-1 border-y border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2">
+            <div className="ribbon-r gap-6 text-xs font-bold tracking-wider uppercase text-[var(--text-muted)]">
+              {[...CONSOLE_SYSTEMS, ...CONSOLE_SYSTEMS, ...CONSOLE_SYSTEMS].map((item, idx) => (
+                <span key={`r-${item.route}-${idx}`} className="whitespace-nowrap">
+                  {item.name} •
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
