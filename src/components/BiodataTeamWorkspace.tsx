@@ -27,28 +27,32 @@ interface PortalPreset {
   defaultEnvUrl?: string;
 }
 
+const CORE_BASE_URL = (SITE_CONFIG.biodataStudioUrl || '').replace(/\/+$/, '');
+
 const PORTAL_PRESETS: Record<string, PortalPreset> = {
   'biodata-creation': {
     title: 'Smart Biodata Studio — Live Portal',
     label: 'Biodata Studio',
     description: 'Main Creator Workspace',
-    presetUrl: 'http://127.0.0.1:8000',
-    presetLabel: 'Use Localhost (:8000)',
-    defaultEnvUrl: SITE_CONFIG.biodataStudioUrl,
+    presetUrl: CORE_BASE_URL || 'http://127.0.0.1:8000',
+    presetLabel: CORE_BASE_URL ? 'Use Core Server' : 'Use Localhost (:8000)',
+    defaultEnvUrl: CORE_BASE_URL,
   },
   'biodata-collector': {
     title: 'Smart Biodata Collector — Live Portal',
     label: 'Bio Collector',
     description: 'Intake & Sync Dashboard',
-    presetUrl: 'http://127.0.0.1:4000',
-    presetLabel: 'Use Collector (:4000)',
+    presetUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/c/collector/` : 'http://127.0.0.1:4000',
+    presetLabel: CORE_BASE_URL ? 'Use Core Server (/c/collector/)' : 'Use Collector (:4000)',
+    defaultEnvUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/c/collector/` : '',
   },
   'multi-bot': {
     title: 'Multi-Bot Core Server — Live Portal',
     label: 'Core Server Hub',
     description: 'Orchestrator & Failover Control',
-    presetUrl: 'http://127.0.0.1:8000/core-server/',
-    presetLabel: 'Use Core Hub (:8000)',
+    presetUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : 'http://127.0.0.1:8000/core-server/',
+    presetLabel: CORE_BASE_URL ? 'Use Core Server (/core-server/)' : 'Use Core Hub (:8000)',
+    defaultEnvUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
   },
   'ai-trading': {
     title: 'AI Trading Platform — Live Portal',
@@ -152,7 +156,7 @@ export function ProjectPortalWorkspace({
   const initialUrl =
     typeof window !== 'undefined'
       ? normalizeServerUrl(localStorage.getItem(storageUrlKey) || legacyUrl || preset.defaultEnvUrl || '')
-      : '';
+      : normalizeServerUrl(preset.defaultEnvUrl || '');
 
   const [serverUrl, setServerUrl] = useState(initialUrl);
   const [activePortalUrl, setActivePortalUrl] = useState(() => (isValidEndpoint(initialUrl) ? initialUrl : ''));
