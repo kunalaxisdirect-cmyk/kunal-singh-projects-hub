@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Info, Layers, Rocket, ShieldAlert } from 'lucide-react';
+import { BiodataTeamWorkspace } from '../components/BiodataTeamWorkspace';
 import { getProjectBySlug } from '../data/projects';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -107,6 +108,9 @@ export function ProjectDetailPage() {
             ))}
           </ul>
         </section>
+
+        {/* Protected Team Workspace for Smart Biodata Studio */}
+        {project.slug === 'biodata-creation' && <BiodataTeamWorkspace />}
 
         {/* Security / Placeholder Notice */}
         <section className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex items-start gap-3 text-xs text-[var(--text-muted)]">

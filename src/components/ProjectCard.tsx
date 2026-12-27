@@ -75,13 +75,31 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
         </div>
       </div>
 
-      <Link
-        to={project.route}
-        className="mt-5 inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl border border-[var(--border-subtle)] hover:border-sky-400 text-xs font-semibold text-sky-600 dark:text-sky-400 transition-colors"
-      >
-        View Details
-        <ArrowRight className="w-3.5 h-3.5" />
-      </Link>
+      {project.slug === 'biodata-creation' ? (
+        <div className="mt-5 grid grid-cols-2 gap-2">
+          <Link
+            to={project.route}
+            className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[var(--border-subtle)] hover:border-sky-400 text-xs font-semibold text-[var(--text-main)] transition-colors"
+          >
+            Inspect
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+          <Link
+            to={`${project.route}#team-workspace`}
+            className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 text-xs font-bold transition-opacity hover:opacity-95"
+          >
+            Team Portal
+          </Link>
+        </div>
+      ) : (
+        <Link
+          to={project.route}
+          className="mt-5 inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl border border-[var(--border-subtle)] hover:border-sky-400 text-xs font-semibold text-sky-600 dark:text-sky-400 transition-colors"
+        >
+          View Details
+          <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
+      )}
     </article>
   );
 }
