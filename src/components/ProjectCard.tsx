@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Bot,
   Cpu,
+  ExternalLink,
   FileText,
   FolderInput,
   GitBranch,
@@ -13,6 +14,7 @@ import {
   Users,
   Workflow,
 } from 'lucide-react';
+import { SITE_CONFIG } from '../config/site';
 import type { ProjectItem, ProjectLogoKey, ProjectStatus } from '../data/projects';
 
 const STATUS_STYLES: Record<ProjectStatus, string> = {
@@ -84,12 +86,24 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
             Inspect
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
-          <Link
-            to={`${project.route}#team-workspace`}
-            className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 text-xs font-bold transition-opacity hover:opacity-95"
-          >
-            Team Portal
-          </Link>
+          {SITE_CONFIG.biodataStudioUrl ? (
+            <a
+              href={SITE_CONFIG.biodataStudioUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 text-xs font-bold transition-opacity hover:opacity-95"
+            >
+              Team Portal
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          ) : (
+            <Link
+              to={`${project.route}#team-workspace`}
+              className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 text-xs font-bold transition-opacity hover:opacity-95"
+            >
+              Team Portal
+            </Link>
+          )}
         </div>
       ) : (
         <Link

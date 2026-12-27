@@ -1,3 +1,6 @@
+const rawStudioUrl = (import.meta.env.VITE_BIODATA_STUDIO_URL as string | undefined)?.trim() || '';
+const safeStudioUrl = /aapka|placeholder|example/i.test(rawStudioUrl) ? '' : rawStudioUrl;
+
 export const SITE_CONFIG = {
   brandName: 'Kunal Projects Hub',
   shortMark: 'KS',
@@ -9,6 +12,8 @@ export const SITE_CONFIG = {
   contactEmail: (import.meta.env.VITE_CONTACT_EMAIL as string | undefined) || '',
   // Optional free Formspree / Web3Forms endpoint via env var; falls back to mailto when unset
   contactEndpoint: (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined) || '',
+  // Optional protected Team Portal URL (e.g. Tailscale or Cloudflare Access URL) via env var
+  biodataStudioUrl: safeStudioUrl,
   suggestedSubdomains: [
     'kunal-projects-hub.pages.dev',
     'kunal-tech-hub.pages.dev',
