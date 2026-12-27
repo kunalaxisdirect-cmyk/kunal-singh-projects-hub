@@ -153,10 +153,12 @@ export function ProjectPortalWorkspace({
       ? localStorage.getItem('kph_biodata_server_url') || ''
       : '';
 
-  const initialUrl =
-    typeof window !== 'undefined'
-      ? normalizeServerUrl(localStorage.getItem(storageUrlKey) || legacyUrl || preset.defaultEnvUrl || '')
-      : normalizeServerUrl(preset.defaultEnvUrl || '');
+  const rawSavedUrl =
+    typeof window !== 'undefined' ? localStorage.getItem(storageUrlKey) || legacyUrl || '' : '';
+  const isStaleLocalhost = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/i.test(rawSavedUrl.trim());
+  const effectiveSavedUrl = CORE_BASE_URL && isStaleLocalhost ? '' : rawSavedUrl;
+
+  const initialUrl = normalizeServerUrl(effectiveSavedUrl || preset.defaultEnvUrl || '');
 
   const [serverUrl, setServerUrl] = useState(initialUrl);
   const [activePortalUrl, setActivePortalUrl] = useState(() => (isValidEndpoint(initialUrl) ? initialUrl : ''));
@@ -442,6 +444,19 @@ export function ProjectPortalWorkspace({
               <Server className="w-3 h-3 text-cyan-400" />
               {preset.presetLabel}
             </button>
+            {CORE_BASE_URL && (
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.removeItem(storageUrlKey);
+                  if (projectSlug === 'biodata-creation') localStorage.removeItem('kph_biodata_server_url');
+                  applyEndpoint(preset.defaultEnvUrl || CORE_BASE_URL);
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-cyan-400/40 bg-cyan-500/10 text-cyan-400 text-xs font-semibold cursor-pointer"
+              >
+                Reset to Default Core Server
+              </button>
+            )}
           </div>
         </form>
       )}
