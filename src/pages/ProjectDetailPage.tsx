@@ -36,6 +36,9 @@ export function ProjectDetailPage() {
       </header>
 
       <div className="space-y-8">
+        {/* Protected Team Workspace at the top for Smart Biodata Studio */}
+        {project.slug === 'biodata-creation' && <BiodataTeamWorkspace />}
+
         {/* Status & Transparency Note */}
         <section className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 flex items-start gap-3 text-xs sm:text-sm">
           <Info className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
@@ -108,9 +111,6 @@ export function ProjectDetailPage() {
             ))}
           </ul>
         </section>
-
-        {/* Protected Team Workspace for Smart Biodata Studio */}
-        {project.slug === 'biodata-creation' && <BiodataTeamWorkspace />}
 
         {/* Security / Placeholder Notice */}
         <section className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex items-start gap-3 text-xs text-[var(--text-muted)]">
