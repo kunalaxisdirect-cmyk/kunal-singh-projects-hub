@@ -58,57 +58,65 @@ const PORTAL_PRESETS: Record<string, PortalPreset> = {
     title: 'AI Trading Platform — Live Portal',
     label: 'AI Trading Bot',
     description: 'NIFTY / BANKNIFTY Research & Execution',
-    presetUrl: 'http://127.0.0.1:8001',
-    presetLabel: 'Use Trading (:8001)',
+    presetUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
+    presetLabel: CORE_BASE_URL ? 'Open via Core Server Hub' : 'Link Trading Server URL',
+    defaultEnvUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
   },
   jarvis: {
     title: 'JARVIS AI Assistant — Live Portal',
     label: 'JARVIS Assistant',
     description: 'Personal AI & Task Orchestrator',
-    presetUrl: 'http://127.0.0.1:8002',
-    presetLabel: 'Use JARVIS (:8002)',
+    presetUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
+    presetLabel: CORE_BASE_URL ? 'Open via Core Server Hub' : 'Link JARVIS Server URL',
+    defaultEnvUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
   },
   'jsm-hr': {
     title: 'WhatsApp HR Recruitment Bot — Live Portal',
     label: 'WhatsApp HR Bot',
     description: 'Candidate Intake & Screening Console',
-    presetUrl: 'http://127.0.0.1:8003',
-    presetLabel: 'Use HR Bot (:8003)',
+    presetUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
+    presetLabel: CORE_BASE_URL ? 'Open via Core Server Hub' : 'Link HR Bot URL',
+    defaultEnvUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
   },
   automation: {
     title: 'Business Automation Systems — Live Portal',
     label: 'Automation Console',
     description: 'Drive, Sheets & Ops Runners',
-    presetUrl: 'http://127.0.0.1:8004',
-    presetLabel: 'Use Automation (:8004)',
+    presetUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
+    presetLabel: CORE_BASE_URL ? 'Open via Core Server Hub' : 'Link Automation URL',
+    defaultEnvUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
   },
   'matrimonial-team-tracker': {
     title: 'Matrimonial Team Tracker — Live Portal',
     label: 'Team Tracker',
     description: 'Follow-ups & Task Assignment',
-    presetUrl: 'http://127.0.0.1:8005',
-    presetLabel: 'Use Tracker (:8005)',
+    presetUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
+    presetLabel: CORE_BASE_URL ? 'Open via Core Server Hub' : 'Link Tracker URL',
+    defaultEnvUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
   },
   'auto-sheet-tracker': {
     title: 'Auto Sheet Tracker Bot — Live Portal',
     label: 'Sheet Tracker Bot',
     description: 'Real-Time Google Sheets Sync',
-    presetUrl: 'http://127.0.0.1:8006',
-    presetLabel: 'Use Sheet Bot (:8006)',
+    presetUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
+    presetLabel: CORE_BASE_URL ? 'Open via Core Server Hub' : 'Link Sheet Bot URL',
+    defaultEnvUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
   },
   'n8n-local': {
     title: 'n8n Local Workflows — Live Portal',
     label: 'n8n Local',
     description: 'Self-Hosted Workflow Editor',
-    presetUrl: 'http://127.0.0.1:5678',
-    presetLabel: 'Use Local n8n (:5678)',
+    presetUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
+    presetLabel: CORE_BASE_URL ? 'Open via Core Server Hub' : 'Link n8n URL',
+    defaultEnvUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
   },
   'local-ai-pc': {
     title: 'Local AI (Low-End PC) — Live Portal',
     label: 'Local AI Runtime',
     description: 'Quantized LLM Inference UI',
-    presetUrl: 'http://127.0.0.1:11434',
-    presetLabel: 'Use Local AI (:11434)',
+    presetUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
+    presetLabel: CORE_BASE_URL ? 'Open via Core Server Hub' : 'Link Local AI URL',
+    defaultEnvUrl: CORE_BASE_URL ? `${CORE_BASE_URL}/core-server/` : '',
   },
 };
 
@@ -435,15 +443,19 @@ export function ProjectPortalWorkspace({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
-            <span>Quick preset:</span>
-            <button
-              type="button"
-              onClick={() => applyEndpoint(preset.presetUrl)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-cyan-400 text-xs font-semibold cursor-pointer"
-            >
-              <Server className="w-3 h-3 text-cyan-400" />
-              {preset.presetLabel}
-            </button>
+            {preset.presetUrl && (
+              <>
+                <span>Quick preset:</span>
+                <button
+                  type="button"
+                  onClick={() => applyEndpoint(preset.presetUrl)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-cyan-400 text-xs font-semibold cursor-pointer"
+                >
+                  <Server className="w-3 h-3 text-cyan-400" />
+                  {preset.presetLabel}
+                </button>
+              </>
+            )}
             {CORE_BASE_URL && (
               <button
                 type="button"
@@ -643,14 +655,16 @@ export function ProjectPortalWorkspace({
                 <strong>Server</strong> at the top-right to paste its custom URL.
               </p>
               <div className="flex flex-wrap justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => applyEndpoint(preset.presetUrl)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cyan-400 text-slate-950 text-xs font-bold cursor-pointer"
-                >
-                  <Server className="w-3.5 h-3.5" />
-                  {preset.presetLabel}
-                </button>
+                {preset.presetUrl && (
+                  <button
+                    type="button"
+                    onClick={() => applyEndpoint(preset.presetUrl)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cyan-400 text-slate-950 text-xs font-bold cursor-pointer"
+                  >
+                    <Server className="w-3.5 h-3.5" />
+                    {preset.presetLabel}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setShowServerSettings(true)}
